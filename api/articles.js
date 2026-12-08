@@ -3,7 +3,7 @@ const { isAuthorized, hasCredentials } = require('./admin-auth');
 
 // Query params can arrive as arrays (?a=1&a=2); only ever use a single trimmed string.
 const str = (v, max = 200) => (Array.isArray(v) ? v[0] : v ?? '').toString().trim().slice(0, max);
-const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function toExcerpt(r) {
     if (r.content) {
