@@ -8,17 +8,18 @@ module.exports = async (req, res) => {
 
         // ── GET /api/quotes — returns all active quotes (public) ─────────
         if (method === 'GET') {
-            const includeAll = req.query.all === 'true';
+            const includeAll = req.query.all === "true";
             const filter = { type: 'quote' };
 
-            if (!(includeAll && (await isAuthorized(req)))) {
+            const isAdmin = includeAll && (await isAuthorized(req));
+            if (!isAdmin) {
                 // Public view: active quotes only
                 filter.active = true;
             }
 
             const resources = await col.find(filter).sort({ createdAt: -1 }).toArray();
-            
-            res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=900');
+
+            res.setHeader('Cache-Control', isAdmin ? 'private, no-store' : 'public, max-age=300, stale-while-revalidate=900');
             return res.json(resources);
         }
 
@@ -54,7 +55,7 @@ module.exports = async (req, res) => {
 
         // ── PATCH /api/quotes?id=xxx — toggle active or update ───────────
         if (method === 'PATCH') {
-            const { id } = req.query;
+            const id = String([].concat(req.query.id ?? "")[0]).slice(0, 50);
             if (!id) return res.status(400).send('id query param required');
 
             const body = req.body;
@@ -75,7 +76,7 @@ module.exports = async (req, res) => {
 
         // ── DELETE /api/quotes?id=xxx ────────────────────────────────────
         if (method === 'DELETE') {
-            const { id } = req.query;
+            const id = String([].concat(req.query.id ?? "")[0]).slice(0, 50);
             if (!id) return res.status(400).send('id query param required');
             
             await col.deleteOne({ id, type: 'quote' });
@@ -86,6 +87,6 @@ module.exports = async (req, res) => {
 
     } catch (error) {
         console.error("Quotes API Error:", error);
-        return res.status(500).send(error.message);
+        return res.status(500).send("Internal server error. Please try again later.");
     }
 };

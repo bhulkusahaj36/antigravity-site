@@ -1,0 +1,11 @@
+# Keep tooling, secrets and archives off the public site
+.env
+*.env
+local.settings.json
+deploy.bat
+deploy.zip
+dev.js
+patch.py
+revert_html.py
+api/host.json
+README*.md

@@ -92,7 +92,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       .map(line => line.trim())
       .filter(line => line.length > 0)
       .map(line => `<p>${line}</p>`)
-      .join('');
+      .join('')
+      // Defer offscreen images in the article body.
+      .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
   }
 
   // Estimate Reading time
@@ -193,7 +195,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     relList.innerHTML = '';
     related.forEach(a => {
       const li = document.createElement('li');
-      li.innerHTML = `<a href="article.html?id=${a.id}">${a.title}</a>`;
+      const link = document.createElement('a');
+      link.href = `article.html?id=${encodeURIComponent(a.id)}`;
+      link.textContent = a.title;
+      li.appendChild(link);
       relList.appendChild(li);
     });
   }

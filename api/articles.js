@@ -1,5 +1,22 @@
 const { getCollection } = require('./db');
-const { isAuthorized } = require('./admin-auth');
+const { isAuthorized, hasCredentials } = require('./admin-auth');
+
+// Query params can arrive as arrays (?a=1&a=2); only ever use a single trimmed string.
+const str = (v, max = 200) => (Array.isArray(v) ? v[0] : v ?? '').toString().trim().slice(0, max);
+const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+
+function toExcerpt(r) {
+    if (r.content) {
+        const plain = r.content.replace(/<[^>]*>?/gm, '');
+        const trimmed = plain.substring(0, 300);
+        const lastSpace = trimmed.lastIndexOf(' ');
+        r.excerpt = (lastSpace > 0 ? trimmed.substring(0, lastSpace) : trimmed) + (plain.length > 300 ? '...' : '');
+    } else if (!r.excerpt) {
+        r.excerpt = '';
+    }
+    delete r.content;
+    return r;
+}
 
 // ── Input Validation & Sanitization ─────────────────────────────────────────
 function validateAndSanitize(data) {
@@ -25,92 +42,62 @@ module.exports = async (req, res) => {
         const col = await getCollection('articles');
         const { method } = req;
 
-        // ── GET  (public, no auth required) ─────────────────────────────
+        // ── GET  (public; admins see drafts and private items too) ──────
         if (method === 'GET') {
-            const {
-                type,
-                album,
-                search,
-                sortBy,
-                compact: compactRaw,
-                id: specificId,
-                status,
-                limit: limitRaw,
-                continuationToken
-            } = req.query;
+            const q = req.query || {};
+            const type = str(q.type, 50);
+            const album = str(q.album, 300);
+            const search = str(q.search, 100);
+            const sortBy = str(q.sortBy, 30);
+            const specificId = str(q.id, 50);
+            const status = str(q.status, 30);
+            const compact = str(q.compact) === 'true';
+            const limit = Math.min(Math.max(parseInt(str(q.limit), 10) || 0, 0), 200);
+            const skip = Math.max(parseInt(str(q.continuationToken), 10) || 0, 0);
 
-            const compact = compactRaw === 'true';
-            const limit = parseInt(limitRaw || '0');
+            const isAdmin = hasCredentials(req) && (await isAuthorized(req));
 
             const filter = {};
             if (type) filter.type = type;
             if (album) filter.album = album;
-            if (search) {
-                filter.$or = [
-                    { title: { $regex: search, $options: 'i' } },
-                    { content: { $regex: search, $options: 'i' } }
-                ];
-            }
             if (specificId) filter.id = specificId;
-            if (status) filter.status = status;
+            if (search) {
+                const rx = { $regex: escapeRegex(search), $options: 'i' };
+                filter.$or = [{ title: rx }, { content: rx }];
+            }
+            if (isAdmin) {
+                if (status) filter.status = status;
+            } else {
+                // Never expose drafts or private items to the public.
+                filter.public = { $nin: [false, 'no'] };
+                filter.status = { $ne: 'draft' };
+            }
 
-            const sortObj = {};
-            if (sortBy === 'createdAt_desc') sortObj.createdAt = -1;
-            else if (sortBy === 'createdAt_asc') sortObj.createdAt = 1;
-            else if (sortBy === 'updatedAt_desc') sortObj.updatedAt = -1;
-            else if (sortBy === 'updatedAt_asc') sortObj.updatedAt = 1;
-            else sortObj.id = -1;
+            const sorts = {
+                createdAt_desc: { createdAt: -1 }, createdAt_asc: { createdAt: 1 },
+                updatedAt_desc: { updatedAt: -1 }, updatedAt_asc: { updatedAt: 1 }
+            };
+            const sortObj = sorts[sortBy] || { id: -1 };
 
-            const cacheSeconds = compact ? 300 : 60;
-            res.setHeader('Cache-Control', `public, max-age=${cacheSeconds}, stale-while-revalidate=${cacheSeconds * 3}`);
+            if (isAdmin) {
+                res.setHeader('Cache-Control', 'private, no-store');
+            } else {
+                const cacheSeconds = compact ? 300 : 60;
+                res.setHeader('Cache-Control', `public, max-age=${cacheSeconds}, stale-while-revalidate=${cacheSeconds * 10}`);
+            }
+            res.setHeader('Vary', 'Authorization, X-Admin-Token');
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
+            let cursor = col.find(filter).sort(sortObj);
+            if (limit > 0) cursor = cursor.skip(skip).limit(limit);
+            let resources = await cursor.toArray();
+            if (compact) resources = resources.map(toExcerpt);
+
             if (limit > 0) {
-                const skip = parseInt(continuationToken) || 0;
-                let resources = await col.find(filter)
-                    .sort(sortObj)
-                    .skip(skip)
-                    .limit(limit)
-                    .toArray();
-                
                 const nextToken = resources.length === limit ? String(skip + limit) : null;
-
-                if (compact) {
-                    resources = resources.map(r => {
-                        if (r.content) {
-                            const plain = r.content.replace(/<[^>]*>?/gm, '');
-                            const trimmed = plain.substring(0, 300);
-                            const lastSpace = trimmed.lastIndexOf(' ');
-                            r.excerpt = (lastSpace > 0 ? trimmed.substring(0, lastSpace) : trimmed) + (plain.length > 300 ? '...' : '');
-                        } else if (!r.excerpt) {
-                            r.excerpt = "";
-                        }
-                        delete r.content; // strip heavy content field for compact mode
-                        return r;
-                    });
-                }
-
                 return res.json({ items: resources, nextToken });
-            } else {
-                let resources = await col.find(filter).sort(sortObj).toArray();
-                
-                if (compact) {
-                    resources = resources.map(r => {
-                        if (r.content) {
-                            const plain = r.content.replace(/<[^>]*>?/gm, '');
-                            const trimmed = plain.substring(0, 300);
-                            const lastSpace = trimmed.lastIndexOf(' ');
-                            r.excerpt = (lastSpace > 0 ? trimmed.substring(0, lastSpace) : trimmed) + (plain.length > 300 ? '...' : '');
-                        } else if (!r.excerpt) {
-                            r.excerpt = "";
-                        }
-                        delete r.content; // strip heavy content field for compact mode
-                        return r;
-                    });
-                }
-
-                return res.json(resources);
             }
+            return res.json(resources);
         }
 
         // ── WRITE OPERATIONS — require auth ──────────────────────────────

@@ -733,50 +733,8 @@ function initPageTransitions() {
         }
     });
 
-    // 3. Intercept internal link clicks for the exit animation
-    document.addEventListener('click', (e) => {
-        const link = e.target.closest('a');
-
-        if (!link || !link.href) return;
-
-        // Don't intercept external links, page anchors, or ctrl/cmd clicks
-        if (link.hostname !== window.location.hostname ||
-            link.target === '_blank' ||
-            link.href.includes('#') ||
-            link.href.startsWith('mailto:') ||
-            e.ctrlKey || e.metaKey) {
-            return;
-        }
-
-        e.preventDefault();
-        const targetUrl = link.href;
-
-        // Apply exiting animation
-        document.body.classList.add('page-exiting');
-
-        // Show the global loader animation again for page transition
-        const loader = document.getElementById('global-loader');
-        if (loader) {
-            loader.style.display = 'flex';
-            // Force reflow
-            loader.offsetHeight;
-            loader.classList.remove('fade-out');
-        }
-
-        // FAIL-SAFE: If navigation is cancelled/delayed, restore visibility
-        setTimeout(() => {
-            document.body.classList.remove('page-exiting');
-            if (loader) {
-                loader.classList.add('fade-out');
-                setTimeout(() => { loader.style.display = 'none'; }, 600);
-            }
-        }, 1000);
-
-        // Navigate after transition finishes (500ms allows loader to fade completely in)
-        setTimeout(() => {
-            window.location.href = targetUrl;
-        }, 500);
-    });
+    // 3. Links navigate immediately. The cross-page fade comes from the CSS
+    //    @view-transition rule, so clicks are no longer held back by a 500ms delay.
 }
 
 // ============================================================
@@ -803,11 +761,14 @@ function initSecurity() {
     // Re-enabled as requested to allow standard browser menu functionality.
 
     // 5. Block Copy/Cut/Paste
-    document.addEventListener('copy', e => e.preventDefault());
-    document.addEventListener('cut', e => e.preventDefault());
+    // Text fields (search, contact form) keep normal copy/cut/select-all behaviour.
+    const isEditable = el => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]'));
+    document.addEventListener('copy', e => { if (!isEditable(e.target)) e.preventDefault(); });
+    document.addEventListener('cut', e => { if (!isEditable(e.target)) e.preventDefault(); });
 
     // 6. Block Keyboard Shortcuts (F12, Ctrl+Shift+I, Ctrl+U, etc.)
     document.addEventListener('keydown', e => {
+        if (isEditable(e.target) && !e.shiftKey && e.key !== 'F12') return;
         if (
             (e.ctrlKey || e.metaKey) &&
             (e.key === 'c' || e.key === 'C' ||
@@ -899,17 +860,26 @@ function initTheme() {
     });
 }
 
-// Global Page Loader hide logic
-window.addEventListener('load', () => {
-    const loader = document.getElementById('global-loader');
-    if (loader) {
+// Global Page Loader: hide as soon as the page structure is ready instead of
+// waiting for every image and font ('load'), which kept visitors staring at the loader.
+(function hideLoaderWhenReady() {
+    let hidden = false;
+    const hide = () => {
+        if (hidden) return;
+        hidden = true;
+        const loader = document.getElementById('global-loader');
+        if (!loader) return;
         loader.classList.add('fade-out');
-        // Completely remove from render tree after fade finish (600ms buffer)
-        setTimeout(() => {
-            loader.style.display = 'none';
-        }, 650);
+        setTimeout(() => { loader.style.display = 'none'; }, 650);
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(hide, 150));
+    } else {
+        setTimeout(hide, 150);
     }
-});
+    // Fail-safe in case DOMContentLoaded handling is delayed by a slow script.
+    setTimeout(hide, 2500);
+})();
 
 // Smart Back Button Logic
 document.addEventListener('DOMContentLoaded', () => {

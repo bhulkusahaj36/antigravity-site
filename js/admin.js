@@ -5,7 +5,8 @@ async function adminHeaders(extra = {}) {
     const user = firebase.auth().currentUser;
     // forceRefresh: true ensures we always send a valid, non-expired token
     // even if the browser has been idle for a while (token lifetime is 1h).
-    const token = user ? await user.getIdToken(/* forceRefresh */ true) : '';
+    // The SDK refreshes the token automatically when it is close to expiry.
+    const token = user ? await user.getIdToken() : '';
     // We send BOTH headers during the transition to ensure backend compatibility
     return { 
         'Content-Type': 'application/json', 
@@ -14,6 +15,23 @@ async function adminHeaders(extra = {}) {
         ...extra 
     };
 }
+
+// The API hides drafts and private items from anonymous readers, so every /api/
+// request made from the admin page carries the signed-in admin's credentials.
+(() => {
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = async (input, init = {}) => {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const sameOriginApi = url.startsWith('/api/') || url.startsWith(location.origin + '/api/');
+        if (sameOriginApi && typeof firebase !== 'undefined' && firebase.auth().currentUser) {
+            const auth = await adminHeaders();
+            const headers = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});
+            if (!headers.has('Authorization')) headers.set('Authorization', auth['Authorization']);
+            init = { ...init, headers, cache: 'no-store' };
+        }
+        return nativeFetch(input, init);
+    };
+})();
 
 document.addEventListener('DOMContentLoaded', () => {
     // We only execute this script on the admin.html page
@@ -977,7 +995,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.onclick = async (e) => {
                     const id = e.currentTarget.getAttribute('data-id');
                     if (confirm('Permanently delete this item?')) {
-                        await fetch('/api/articles?id=' + encodeURIComponent(id), { method: 'DELETE', headers: adminHeaders() });
+                        await fetch('/api/articles?id=' + encodeURIComponent(id), { method: 'DELETE', headers: await adminHeaders() });
                         if (type === 'prasang') loadAdminPrasangs(true);
                         else loadAdminParavanis(true);
                     }

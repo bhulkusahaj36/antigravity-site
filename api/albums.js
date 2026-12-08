@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
 
         // ── GET — list all albums (public) ───────────────────────────
         if (method === 'GET') {
-            const { id: specificId } = req.query;
+            const specificId = String([].concat(req.query.id ?? "")[0]).slice(0, 300);
             
             // 1. Get explicit album objects (those with type: 'album')
             const filter = { type: 'album' };
@@ -82,7 +82,7 @@ module.exports = async (req, res) => {
 
         // ── DELETE — remove album ────────────────────────────────────
         if (method === 'DELETE') {
-            const { id: albumId } = req.query;
+            const albumId = String([].concat(req.query.id ?? "")[0]).slice(0, 300);
             if (!albumId) {
                 return res.status(400).send('Please pass ?id=<album-id>');
             }
@@ -95,6 +95,6 @@ module.exports = async (req, res) => {
 
     } catch (error) {
         console.error("Albums API Error:", error);
-        return res.status(500).send(error.message);
+        return res.status(500).send("Internal server error. Please try again later.");
     }
 };

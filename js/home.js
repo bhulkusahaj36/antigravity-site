@@ -23,42 +23,48 @@ function getSorted(articles) {
     });
 }
 
+// Folders that actually ship artwork. Categories are text-only, so we don't fire
+// three failing requests (webp, svg, jpg) per category on every page view.
+const AVATAR_IMAGE_FOLDERS = new Set(['prasang']);
+
 // Build a circular avatar card element
 function buildAvatarCard(id, label, imgFolder, href) {
     const card = document.createElement('a');
     card.className = 'avatar-card';
     card.href = href;
 
+    const cleanLabel = label.replace(/\n/g, ' ');
     const wrap = document.createElement('div');
     wrap.className = 'avatar-img-wrap';
 
-    const img = new Image();
-    // Intentionally omitting lazy loading here. In-memory images won't trigger fetching
-    // if marked lazy until they are attached to the DOM, causing a chicken-and-egg deadlock.
-    img.onload = () => { wrap.innerHTML = ''; wrap.appendChild(img); };
-    img.onerror = () => {
-        if (img.src.endsWith('.webp')) {
-            img.src = `images/${imgFolder}/${id}.svg`;
-        } else if (img.src.endsWith('.svg')) {
-            img.src = `images/${imgFolder}/${id}.jpg`;
-        } else {
-            // Final fallback: show full name in circle
-            const cleanLabel = label.replace(/\n/g, ' ');
-            wrap.innerHTML = `<span class="avatar-fallback">${cleanLabel}</span>`;
-        }
-    };
-    img.src = `images/${imgFolder}/${id}.webp`; // LOAD WEBP FIRST - SVGS ARE HUGE
-    img.alt = label;
-    // Show full name while loading
-    const cleanLabel = label.replace(/\n/g, ' ');
-    wrap.innerHTML = `<span class="avatar-fallback">${cleanLabel}</span>`;
+    const fallback = document.createElement('span');
+    fallback.className = 'avatar-fallback';
+    fallback.textContent = cleanLabel;
+    wrap.appendChild(fallback);
 
-    const labelEl = document.createElement('span');
-    labelEl.className = 'avatar-label';
-    labelEl.textContent = label.replace(/\n/g, ' ');
+    const hasImage = AVATAR_IMAGE_FOLDERS.has(imgFolder);
+    if (hasImage) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.alt = cleanLabel;
+        img.width = 160;
+        img.height = 160;
+        img.onload = () => wrap.replaceChildren(img);
+        img.src = `images/${imgFolder}/${id}.webp`;
+    } else {
+        card.classList.add('avatar-card--text');
+    }
 
     card.appendChild(wrap);
-    card.appendChild(labelEl);
+    // Text-only cards already show the name inside the tile; a second label is redundant.
+    if (hasImage) {
+        const labelEl = document.createElement('span');
+        labelEl.className = 'avatar-label';
+        labelEl.textContent = cleanLabel;
+        card.appendChild(labelEl);
+    } else {
+        card.setAttribute('aria-label', cleanLabel);
+    }
     return card;
 }
 

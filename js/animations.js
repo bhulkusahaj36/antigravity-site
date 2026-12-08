@@ -23,22 +23,23 @@ function initHeroParallax() {
     const heroActions = document.querySelector('.hero-actions');
     const heroBg = document.querySelector('.hero-overlay'); // Changed from #bgCanvas to prevent interaction blocking
 
-    // Entrance Animation - Slower & Meditative
-    const tl = gsap.timeline({ defaults: { ease: "power3.inOut" } });
+    // Entrance animation: short enough that the hero (the largest paint) shows quickly.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
     
     if (heroTitle) {
         gsap.set(heroTitle, { y: 40, opacity: 0 });
-        tl.to(heroTitle, { y: 0, opacity: 1, duration: 2.2, delay: 0.4 });
+        tl.to(heroTitle, { y: 0, opacity: 1, duration: 0.9, delay: 0.05 });
     }
     
     if (heroQuote) {
         gsap.set(heroQuote, { y: 30, opacity: 0 });
-        tl.to(heroQuote, { y: 0, opacity: 1, duration: 2 }, "-=1.6");
+        tl.to(heroQuote, { y: 0, opacity: 1, duration: 0.8 }, "-=0.6");
     }
     
     if (heroActions) {
         gsap.set(heroActions, { y: 20, opacity: 0 });
-        tl.to(heroActions, { y: 0, opacity: 1, duration: 1.8 }, "-=1.4");
+        tl.to(heroActions, { y: 0, opacity: 1, duration: 0.7 }, "-=0.5");
     }
 
     // Scroll Parallax - Smoother scrub
