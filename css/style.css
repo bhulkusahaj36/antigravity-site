@@ -8788,8 +8788,9 @@ body {
   }
   body .navbar .nav-links li .nav-link,
   body .navbar .nav-links li .nav-search-btn {
-    font-size: 1.2rem;
-    color: rgba(255, 230, 160, 0.95);
+    font-size: 1.15rem !important;
+    color: rgba(255, 230, 160, 0.95) !important;
+    letter-spacing: 0.04em !important;
     min-height: 48px;
     display: flex;
     align-items: center;
