@@ -893,3 +893,46 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// ============================================================
+// MOBILE: collapsible filter panels
+// On phones the filter panels (prasang sidebar, search advanced filters) used to
+// fill the whole first screen. Collapse them behind their title, which becomes a
+// toggle button; desktop layouts are untouched.
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+    const panels = [
+        ['.prasang-sidebar', '.sidebar-title'],
+        ['.search-advanced-filters', '.feed-section-label']
+    ];
+    const mq = window.matchMedia('(max-width: 768px)');
+
+    panels.forEach(([panelSel, titleSel]) => {
+        const panel = document.querySelector(panelSel);
+        const title = panel && panel.querySelector(titleSel);
+        if (!panel || !title) return;
+
+        panel.classList.add('collapsible-panel');
+        title.classList.add('collapsible-toggle');
+        title.setAttribute('role', 'button');
+        title.setAttribute('tabindex', '0');
+
+        const setCollapsed = collapsed => {
+            panel.classList.toggle('is-collapsed', collapsed);
+            title.setAttribute('aria-expanded', String(!collapsed));
+        };
+        const toggle = () => setCollapsed(!panel.classList.contains('is-collapsed'));
+
+        title.addEventListener('click', () => { if (mq.matches) toggle(); });
+        title.addEventListener('keydown', e => {
+            if (mq.matches && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); }
+        });
+
+        // Start collapsed on phones unless a filter is already active.
+        const hasActiveFilter = [...panel.querySelectorAll('select, input')].some(el =>
+            el.tagName === 'SELECT' ? [...el.selectedOptions].some(o => o.value) : (el.type !== 'radio' && el.value));
+        const sync = () => setCollapsed(mq.matches && !hasActiveFilter);
+        sync();
+        mq.addEventListener('change', sync);
+    });
+});

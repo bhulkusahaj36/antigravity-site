@@ -188,8 +188,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
   }
 
-  // Related articles (same category, exclude current)
-  const related = ALL_ARTICLES.filter(a => a.category === article.category && String(a.id) !== String(idParam)).slice(0, 4);
+  // Related articles: share a topic/category tag (stored comma-separated), or
+  // the same prasang (person), excluding the current article.
+  const tagsOf = a => [a.category, a.topic]
+    .filter(Boolean).join(',').split(',').map(s => s.trim()).filter(t => t && t !== 'other');
+  const myTags = new Set(tagsOf(article));
+  const scoreOf = a => tagsOf(a).filter(t => myTags.has(t)).length * 2 + (article.prasang && a.prasang === article.prasang ? 1 : 0);
+  const related = ALL_ARTICLES
+    .filter(a => String(a.id) !== String(idParam) && a.type === article.type)
+    .map(a => [a, scoreOf(a)])
+    .filter(([, s]) => s > 0)
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, 4)
+    .map(([a]) => a);
+  const relSection = document.getElementById('relatedSection');
+  if (relSection) relSection.hidden = related.length === 0;
   const relList = document.getElementById('relatedList');
   if (relList) {
     relList.innerHTML = '';
@@ -204,7 +217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const moreCat = document.getElementById('moreCategoryLink');
-  if (moreCat) moreCat.href = `category-detail.html?id=${article.category || 'bhakti'}`;
+  if (moreCat) moreCat.href = `category-detail.html?id=${encodeURIComponent([...myTags][0] || 'bhakti')}`;
 
   // Share buttons
   const url = window.location.href;

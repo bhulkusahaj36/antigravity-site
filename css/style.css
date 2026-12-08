@@ -8743,3 +8743,155 @@ body.light-mode .nav-links li .nav-link.active {
     display: none !important;
   }
 }
+
+/* ============================================================
+   MOBILE ENHANCEMENTS (Dec 2026)
+   ============================================================ */
+
+/* The hero's scaled-up artwork and the off-canvas menu made the page wider than the
+   phone screen (415px on a 375px phone), which pushed the menu button off-screen.
+   Clip sideways overflow at the root; "clip" keeps position: sticky working. */
+body {
+  overflow-x: hidden;
+}
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  /* iOS zooms the page when a focused field's text is under 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* ── Navbar & drawer ─────────────────────────────── */
+  .navbar .nav-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body .navbar .nav-links {
+    padding-top: max(4.5rem, env(safe-area-inset-top));
+    gap: 0.25rem;
+  }
+  body .navbar .nav-links li .nav-link,
+  body .navbar .nav-links li .nav-search-btn {
+    font-size: 1.2rem;
+    color: rgba(255, 230, 160, 0.95);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body .navbar .nav-links li .theme-toggle {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  /* ── Article reading ─────────────────────────────── */
+  body .article-layout {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  body .article-body {
+    padding: 1.25rem 1rem;
+  }
+  /* Justified Gujarati leaves big gaps between words on a narrow screen. */
+  body .article-content,
+  body .article-content p {
+    text-align: left;
+    hyphens: manual;
+  }
+  body .article-tool-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body .article-nav {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  body .article-nav a {
+    text-align: left !important;
+  }
+
+  /* ── Search ──────────────────────────────────────── */
+  body .premium-search-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  body .premium-search-box .search-input-wrapper {
+    width: 100%;
+  }
+  body .premium-search-box .premium-search-btn {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  /* ── Collapsible filter panels (see utils.js) ────── */
+  .collapsible-panel .collapsible-toggle {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    user-select: none;
+  }
+  .collapsible-panel .collapsible-toggle::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    margin-left: 0.75rem;
+    flex: none;
+  }
+  .collapsible-panel.is-collapsed .collapsible-toggle::after {
+    transform: rotate(-45deg);
+  }
+  .collapsible-panel.is-collapsed > :not(.collapsible-toggle) {
+    display: none !important;
+  }
+  .collapsible-panel.is-collapsed {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+  .collapsible-panel.is-collapsed .collapsible-toggle {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  /* ── Floating back-to-top button clears the screen edge / home bar ── */
+  .scroll-to-top {
+    right: max(1rem, env(safe-area-inset-right)) !important;
+    bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Card rows scroll sideways: snap cards into place and hide the bar. */
+  .avatar-row {
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .avatar-row > * {
+    scroll-snap-align: start;
+  }
+  .avatar-row::-webkit-scrollbar {
+    display: none;
+  }
+}
