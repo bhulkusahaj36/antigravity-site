@@ -2,3 +2,5 @@ node_modules
 .vscode
 local.settings.json
 *.env
+.env
+deploy.zip
