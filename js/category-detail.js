@@ -54,7 +54,10 @@ async function cat_fetchPage() {
     const params = {
         compact: 'true',
         limit: CAT_PAGE_SIZE,
-        sortBy: 'createdAt_desc'
+        sortBy: 'createdAt_desc',
+        // Ask the server for this category only; filtering 12 mixed articles
+        // in the browser left most category pages showing "0 Articles".
+        category: catId
     };
     if (cat_nextToken) params.continuationToken = cat_nextToken;
 

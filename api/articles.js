@@ -48,6 +48,7 @@ module.exports = async (req, res) => {
             const type = str(q.type, 50);
             const album = str(q.album, 300);
             const search = str(q.search, 100);
+            const category = str(q.category, 100);
             const sortBy = str(q.sortBy, 30);
             const specificId = str(q.id, 50);
             const status = str(q.status, 30);
@@ -61,10 +62,17 @@ module.exports = async (req, res) => {
             if (type) filter.type = type;
             if (album) filter.album = album;
             if (specificId) filter.id = specificId;
+            const and = [];
             if (search) {
                 const rx = { $regex: escapeRegex(search), $options: 'i' };
-                filter.$or = [{ title: rx }, { content: rx }];
+                and.push({ $or: [{ title: rx }, { content: rx }] });
             }
+            if (category) {
+                // category/topic/prasang hold comma-separated ids, e.g. "atmiyata,seva".
+                const rx = { $regex: `(^|,)\\s*${escapeRegex(category)}\\s*(,|$)` };
+                and.push({ $or: [{ category: rx }, { topic: rx }, { prasang: rx }] });
+            }
+            if (and.length) filter.$and = and;
             if (isAdmin) {
                 if (status) filter.status = status;
             } else {
