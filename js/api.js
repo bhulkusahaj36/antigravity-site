@@ -133,6 +133,7 @@
         async post(endpoint, body) {
             const response = await _fetchWithTimeout(endpoint, {
                 method: 'POST',
+                headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     ...(await _authHeaders())
@@ -189,6 +190,7 @@
         async patch(endpoint, body) {
             const response = await _fetchWithTimeout(endpoint, {
                 method: 'PATCH',
+                headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     ...(await _authHeaders())
