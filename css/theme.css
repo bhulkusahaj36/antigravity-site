@@ -1752,3 +1752,32 @@ html body.light-mode .readmore-btn .text {
 html body .readmore-btn .text::after { content: " →"; }
 html body .article-card:hover .readmore-btn .text,
 html body .readmore-btn:hover .text { color: var(--nx-accent) !important; }
+
+/* Between 701px and 768px the menu is inline, not a drawer: undo drawer styling */
+@media (min-width: 701px) and (max-width: 768px) {
+  html body .nav-mobile-close { display: none !important; }
+  html body .nav-links,
+  html body.light-mode .nav-links {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    gap: 1.25rem !important;
+    align-items: center !important;
+  }
+  html body .nav-links li { border: 0 !important; }
+  html body .navbar .nav-links li .nav-link,
+  html body.light-mode .navbar .nav-links li .nav-link {
+    font-family: var(--nx-body) !important;
+    font-size: 0.95rem !important;
+    font-weight: 500 !important;
+    color: var(--nx-ink-2) !important;
+    padding: 0.4rem 0.1rem !important;
+    min-height: 0 !important;
+  }
+  html body .navbar .nav-links .nav-search-btn {
+    margin: 0 !important;
+    width: auto !important;
+    min-height: 0 !important;
+    font-size: 0.85rem !important;
+  }
+}
