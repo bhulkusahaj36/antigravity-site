@@ -1523,3 +1523,126 @@ html body .avatar-row-wrapper::after {
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
+
+/* ---------- Round 2 ---------- */
+/* Tighter gap between page header and first section */
+html body .page-hero + .section,
+html body .page-hero + section,
+html body .page-hero ~ .section:first-of-type {
+  padding-top: clamp(2.5rem, 2rem + 2vw, 4rem) !important;
+}
+
+/* Article list cards: left-aligned like the rest of the theme */
+html body .stacked-grid .article-card .content,
+html body .stacked-grid .article-card .card-body-wrap,
+html body .cards-grid .article-card .content {
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+html body .stacked-grid .article-card .card-title,
+html body .stacked-grid .article-card .card-prasang-label,
+html body .stacked-grid .article-card .card-excerpt {
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+html body .card-footer {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+html body .card-footer::before,
+html body .card-footer::after,
+html body .card-prasang-label::after,
+html body .card-prasang-label::before { display: none !important; }
+html body .stacked-grid .card-title { font-size: 1.6rem !important; }
+
+/* Sort/filter bars */
+html body .ps-results-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+}
+html body .ps-results-header .ps-sort-select,
+html body .ps-results-header select,
+html body .ps-results-header .cs-wrapper {
+  width: auto !important;
+  min-width: 11rem !important;
+  flex: 0 0 auto !important;
+}
+html body .ps-summary { white-space: nowrap !important; }
+html body .ps-filters { padding: 1.25rem !important; }
+html body input[type="radio"],
+html body input[type="checkbox"] { accent-color: var(--nx-accent); }
+
+/* Paravani album tiles */
+html body .album-card,
+html body.light-mode .album-card {
+  border-radius: 0 !important;
+  background: var(--nx-bg) !important;
+  border: 1px solid var(--nx-line) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  padding: 1rem !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  transition: background 0.25s !important;
+}
+html body .album-card:hover { background: var(--nx-bg-2) !important; transform: none !important; }
+html body .album-card::before,
+html body .album-card::after,
+html body .album-img-wrap::before,
+html body .album-img-wrap::after { display: none !important; }
+html body .album-img-wrap,
+html body.light-mode .album-img-wrap {
+  border-radius: 0 !important;
+  background: var(--nx-bg-2) !important;
+  border: 1px solid var(--nx-line) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body .album-img-wrap img { border-radius: 0 !important; }
+html body .album-fallback,
+html body.light-mode .album-fallback {
+  font-family: var(--nx-display-gu) !important;
+  font-weight: 800 !important;
+  color: var(--nx-ink) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+  text-align: left !important;
+  letter-spacing: -0.01em !important;
+}
+html body .album-label,
+html body.light-mode .album-label {
+  font-family: var(--nx-body) !important;
+  font-weight: 600 !important;
+  color: var(--nx-ink-2) !important;
+  text-align: left !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Article page */
+html body .article-body,
+html body.light-mode .article-body {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  backdrop-filter: none !important;
+}
+html body .article-body::before,
+html body .article-body::after { display: none !important; }
+html body .modern-back-btn .icon-container,
+html body .icon-container {
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  width: auto !important;
+}
+html body .modern-back-btn svg { stroke: currentColor !important; }
+html body .modern-back-btn {
+  min-height: 2.5rem !important;
+  padding: 0.5rem 0.9rem !important;
+}
