@@ -4,6 +4,7 @@ const { test, expect } = require('@playwright/test');
 
 test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'server checks run once');
+  test.skip(!!process.env.LOCAL_SERVER, 'server checks need the real Vercel deployment');
 });
 
 test('articles API returns public articles only', async ({ request }) => {

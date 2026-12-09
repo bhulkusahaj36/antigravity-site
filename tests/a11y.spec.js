@@ -8,7 +8,7 @@ const PAGES = ['/', '/prasangs.html', '/paravani.html', '/search.html', '/catego
 
 for (const path of PAGES) {
   test(`no serious accessibility problems on ${path}`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'tablet', 'desktop and phone cover this');
+    test.skip(['tablet', 'iphone'].includes(testInfo.project.name), 'desktop and phone cover this');
     await open(page, path);
     await page.waitForTimeout(1500);
     const results = await new AxeBuilder({ page })

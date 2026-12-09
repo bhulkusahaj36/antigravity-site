@@ -3,7 +3,7 @@
 const { test, expect } = require('@playwright/test');
 const { open, firstArticleId } = require('./helpers');
 
-const isPhone = testInfo => testInfo.project.name === 'phone';
+const isPhone = testInfo => ['phone', 'iphone'].includes(testInfo.project.name);
 
 test.describe('home page', () => {
   test('shows latest articles, people and topics', async ({ page }) => {

@@ -1,25 +1,26 @@
 name: UI tests
 
-# When the tests run:
-# - after every Vercel deployment (production -> www.bhulku.com, previews -> the preview URL)
-# - every day, against the live site, to catch things like the database pausing
-# - on demand from the Actions tab (optionally against any URL)
-# - on pushes to branches other than main (tests the live site; useful while editing tests)
+# When the tests run, and against what:
+# - push to any branch except main, and pull requests
+#     -> the branch's own code, served locally by tests/serve.js (articles come from the live API)
+#        so bugs are caught BEFORE they go live
+# - after each Vercel production deployment -> www.bhulku.com
+# - after Vercel preview deployments -> the preview (only if VERCEL_AUTOMATION_BYPASS_SECRET is set)
+# - every day at 08:00 India time -> www.bhulku.com (catches things like the database pausing)
+# - on demand from the Actions tab -> any URL
 on:
+  push:
+    branches-ignore: [main]
+  pull_request:
   deployment_status:
   schedule:
-    - cron: '30 2 * * *' # 08:00 India time
+    - cron: '30 2 * * *'
   workflow_dispatch:
     inputs:
       base_url:
         description: 'Site to test'
         required: false
         default: 'https://www.bhulku.com'
-  push:
-    branches-ignore: [main]
-    paths:
-      - 'tests/**'
-      - '.github/workflows/ui-tests.yml'
 
 permissions:
   contents: read
@@ -37,7 +38,7 @@ jobs:
       github.event_name != 'deployment_status' ||
       (github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'github-pages')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: tests
@@ -55,37 +56,41 @@ jobs:
         run: |
           url="https://www.bhulku.com"
           run=true
-          if [ "$EVENT" = "workflow_dispatch" ] && [ -n "$INPUT_URL" ]; then
-            url="$INPUT_URL"
-          elif [ "$EVENT" = "deployment_status" ]; then
-            case "$ENVIRONMENT" in
-              Production|production) url="https://www.bhulku.com" ;;
-              *)
-                url="$DEPLOY_URL"
-                if [ "$HAS_BYPASS" != "true" ]; then
-                  echo "::notice::Preview $DEPLOY_URL skipped: add the VERCEL_AUTOMATION_BYPASS_SECRET repository secret to test previews."
-                  run=false
-                fi
-                ;;
-            esac
-          fi
+          local=""
+          case "$EVENT" in
+            push|pull_request)
+              url="local"; local=1 ;;
+            workflow_dispatch)
+              [ -n "$INPUT_URL" ] && url="$INPUT_URL" ;;
+            deployment_status)
+              case "$ENVIRONMENT" in
+                Production|production) url="https://www.bhulku.com" ;;
+                *)
+                  url="$DEPLOY_URL"
+                  if [ "$HAS_BYPASS" != "true" ]; then
+                    echo "::notice::Preview skipped (branch code is already tested on push). Add VERCEL_AUTOMATION_BYPASS_SECRET to also test previews."
+                    run=false
+                  fi ;;
+              esac ;;
+          esac
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "local=$local" >> "$GITHUB_OUTPUT"
           echo "Testing: $url"
 
       - uses: actions/setup-node@v4
         if: steps.target.outputs.run == 'true'
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Install test tools
+      - name: Install test tools (Chrome and Safari engines)
         if: steps.target.outputs.run == 'true'
         run: |
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
 
       - name: Wait for the site to answer
-        if: steps.target.outputs.run == 'true'
+        if: steps.target.outputs.run == 'true' && steps.target.outputs.local != '1'
         env:
           BASE_URL: ${{ steps.target.outputs.url }}
           VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
@@ -103,8 +108,13 @@ jobs:
         env:
           CI: 'true'
           BASE_URL: ${{ steps.target.outputs.url }}
+          LOCAL_SERVER: ${{ steps.target.outputs.local }}
           VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: npx playwright test
+
+      - name: Write a readable summary
+        if: always() && steps.target.outputs.run == 'true'
+        run: node summary.js >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save the test report
         if: always() && steps.target.outputs.run == 'true'

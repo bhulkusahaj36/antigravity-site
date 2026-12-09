@@ -20,21 +20,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!name || !email || !message) {
             feedback.className = 'form-feedback error';
-            feedback.textContent = 'કૃपया बधा क्षेत्रो भरो.';
+            feedback.textContent = 'કૃપા કરીને બધી વિગતો ભરો.';
             feedback.style.display = 'block';
             return;
         }
 
         // Simulate async submit
         submit.disabled = true;
-        submit.textContent = 'मोकलाय रह्युं...';
+        submit.textContent = 'મોકલાઈ રહ્યું છે...';
 
         setTimeout(() => {
             submit.disabled = false;
-            submit.textContent = 'मोकलो';
+            submit.textContent = 'મોકલો';
             form.reset();
             feedback.className = 'form-feedback success';
-            feedback.textContent = 'तमारो संदेश मळ्यो. आभार!';
+            feedback.textContent = 'તમારો સંદેશ મળ્યો. આભાર!';
             feedback.style.display = 'block';
             setTimeout(() => { feedback.style.display = 'none'; }, 5000);
         }, 1200);

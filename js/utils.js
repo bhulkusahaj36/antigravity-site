@@ -8,6 +8,13 @@ function initNav() {
     const toggle = document.getElementById('navToggle');
     const navLinks = document.getElementById('navLinks');
 
+    // utils.js sets the menu up on every page, and some page scripts
+    // (paravani, prasang, feed) call initNav() again. Setting it up twice
+    // attached two click handlers: one opened the menu and the other closed it
+    // straight away, leaving only the dark backdrop on screen.
+    if (!navbar || navbar.dataset.navReady === 'true') return;
+    navbar.dataset.navReady = 'true';
+
     window.addEventListener('scroll', () => {
         navbar.classList.toggle('scrolled', window.scrollY > 20);
     });
