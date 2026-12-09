@@ -164,7 +164,7 @@ test('theme choice carries over to other pages', async ({ page }, testInfo) => {
 test('back-to-top button appears after scrolling and works', async ({ page }) => {
   await open(page, '/prasangs.html');
   await page.locator('#psResultsGrid .article-card').first().waitFor();
-  await page.mouse.wheel(0, 3000);
+  await page.evaluate(() => window.scrollTo(0, 3000));
   const btn = page.locator('#scrollToTopBtn');
   await expect(btn).toBeVisible();
   await btn.click();
