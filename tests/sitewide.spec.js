@@ -150,15 +150,51 @@ test('no broken internal links', async ({ page, request }, testInfo) => {
   expect(bad, `broken links:\n${bad.join('\n')}`).toEqual([]);
 });
 
-test('theme choice carries over to other pages', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'once is enough');
-  await open(page, '/');
-  const was = await page.evaluate(() => document.body.classList.contains('light-mode'));
-  await page.locator('#themeToggle').click();
-  for (const p of ['/prasangs.html', '/paravani.html', '/search.html']) {
+test('Gujarati text is never letter-spaced (it breaks joined letters)', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'tablet', 'desktop and phones cover this');
+  for (const p of ['/', '/prasangs.html', '/paravani.html', '/category-detail.html?id=mahima']) {
     await open(page, p);
-    expect(await page.evaluate(() => document.body.classList.contains('light-mode'))).toBe(!was);
+    const spaced = await page.evaluate(() => [...document.querySelectorAll('body *')]
+      .filter(el => el.offsetParent !== null &&
+        [...el.childNodes].some(n => n.nodeType === 3 && /[઀-૿]/.test(n.textContent)))
+      .filter(el => parseFloat(getComputedStyle(el).letterSpacing) > 0.5)
+      .map(el => `${el.className}: ${el.textContent.trim().slice(0, 30)}`));
+    expect(spaced, `letter-spaced Gujarati on ${p}:\n${spaced.join('\n')}`).toEqual([]);
   }
+});
+
+test('topic names fit inside their tiles, without decorations', async ({ page }) => {
+  await open(page, '/');
+  const tiles = page.locator('#categoryChips .avatar-card');
+  await expect(tiles.first()).toBeVisible();
+  // Hover each tile too: the old hover zoom pushed names past the edge
+  const n = await tiles.count();
+  const bad = [];
+  for (let i = 0; i < n; i++) {
+    const tile = tiles.nth(i);
+    await tile.scrollIntoViewIfNeeded();
+    await tile.hover().catch(() => {});
+    const problem = await tile.evaluate(c => {
+      const t = c.querySelector('.avatar-fallback, .avatar-label');
+      if (!t) return null;
+      const cr = c.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      const before = getComputedStyle(c, '::before');
+      if (before.display !== 'none' && before.content !== 'none') return `${t.textContent.trim()} (decoration shown)`;
+      if (tr.left < cr.left - 1 || tr.right > cr.right + 1 || t.scrollWidth > t.clientWidth + 2) return `${t.textContent.trim()} (cut off)`;
+      const glow = getComputedStyle(c.querySelector('.avatar-img-wrap')).boxShadow;
+      if (glow && glow !== 'none') return `${t.textContent.trim()} (glow on hover)`;
+      return null;
+    });
+    if (problem) bad.push(problem);
+  }
+  expect(bad, bad.join('\n')).toEqual([]);
+});
+
+test('logo shows the real logo image', async ({ page }) => {
+  await open(page, '/');
+  const img = page.locator('.nav-logo-img');
+  await expect(img).toBeVisible();
+  expect(await img.evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
 });
 
 test('back-to-top button appears after scrolling and works', async ({ page }) => {

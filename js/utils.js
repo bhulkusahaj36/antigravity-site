@@ -845,37 +845,9 @@ function initScrollToTop() {
 // THEME DEFAULT (LIGHT & DARK)
 // ============================================================
 function initTheme() {
-    const savedTheme = localStorage.getItem('hk_theme') || 'dark';
-    if (savedTheme === 'light') {
-        document.body.classList.add('light-mode');
-    }
-
-    const themeToggles = document.querySelectorAll('.theme-toggle');
-    themeToggles.forEach(toggle => {
-        const sunIcon = toggle.querySelector('.sun-icon');
-        const moonIcon = toggle.querySelector('.moon-icon');
-
-        if (savedTheme === 'light') {
-            sunIcon.style.display = 'block';
-            moonIcon.style.display = 'none';
-        } else {
-            sunIcon.style.display = 'none';
-            moonIcon.style.display = 'block';
-        }
-
-        toggle.addEventListener('click', () => {
-            const isLight = document.body.classList.toggle('light-mode');
-            localStorage.setItem('hk_theme', isLight ? 'light' : 'dark');
-
-            if (isLight) {
-                sunIcon.style.display = 'block';
-                moonIcon.style.display = 'none';
-            } else {
-                sunIcon.style.display = 'none';
-                moonIcon.style.display = 'block';
-            }
-        });
-    });
+    // The site is dark only (the light/dark button was removed).
+    document.body.classList.remove('light-mode');
+    try { localStorage.removeItem('hk_theme'); } catch (e) {}
 }
 
 // Global Page Loader: hide as soon as the page structure is ready instead of

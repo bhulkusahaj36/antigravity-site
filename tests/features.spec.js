@@ -1,5 +1,5 @@
 // What a visitor actually does: browse the home page, open an article,
-// use the menu, search, filter, switch theme.
+// use the menu, search, filter.
 const { test, expect } = require('@playwright/test');
 const { open, firstArticleId } = require('./helpers');
 
@@ -113,16 +113,12 @@ test.describe('navigation', () => {
 });
 
 test.describe('theme', () => {
-  test('light/dark switch works and is remembered', async ({ page }, testInfo) => {
+  test('site is dark only, with no theme button', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('hk_theme', 'light'));
     await open(page, '/');
-    if (isPhone(testInfo)) await page.locator('#navToggle').click();
-    const before = await page.evaluate(() => document.body.classList.contains('light-mode'));
-    await page.locator('#themeToggle').click();
-    await expect.poll(() => page.evaluate(() => document.body.classList.contains('light-mode'))).toBe(!before);
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe(before ? 'rgb(14, 14, 15)' : 'rgb(241, 241, 236)');
-    await page.reload();
-    await expect.poll(() => page.evaluate(() => document.body.classList.contains('light-mode'))).toBe(!before);
+    await expect(page.locator('.theme-toggle')).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.classList.contains('light-mode'))).toBe(false);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(14, 14, 15)');
   });
 });
 
