@@ -24,15 +24,12 @@ function buildAlbumCard(id, label, imgFolder, href) {
     const wrap = document.createElement('div');
     wrap.className = 'album-img-wrap';
 
-    const img = new Image();
-    img.onload = () => { wrap.innerHTML = ''; wrap.appendChild(img); };
-    img.onerror = () => {
-        const cleanLabel = label.replace(/\n/g, ' ');
-        wrap.innerHTML = `<span class="album-fallback">${cleanLabel}</span>`;
-    };
-    img.src = `images/${imgFolder}/${id}.webp`;
-    img.alt = label;
-    wrap.innerHTML = `<span class="album-fallback">${label.replace(/\n/g, ' ')}</span>`;
+    // Albums have no cover images, so show the title as the tile.
+    // (Requesting images/albums/<title>.webp only produced 404s.)
+    const fallback = document.createElement('span');
+    fallback.className = 'album-fallback';
+    fallback.textContent = label.replace(/\n/g, ' ');
+    wrap.appendChild(fallback);
 
     const labelEl = document.createElement('span');
     labelEl.className = 'album-label';

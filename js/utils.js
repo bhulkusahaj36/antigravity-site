@@ -161,6 +161,13 @@ function getCategory(id) {
         }
     } catch (e) { }
 
+    // Tags added in the admin (e.g. "સુરુચિ") are saved on articles using the
+    // Gujarati word itself as the id, and the custom-tag list above only exists
+    // in the admin's own browser. For visitors, the id is the name.
+    if (/[^\x00-\x7F]/.test(id)) {
+        return { id: id, name: id, description: '' };
+    }
+
     return null;
 }
 

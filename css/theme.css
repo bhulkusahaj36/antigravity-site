@@ -11,7 +11,7 @@ body {
   --nx-bg-3: #1c1c1e;
   --nx-ink: #ededE7;
   --nx-ink-2: #a8a8a1;
-  --nx-ink-3: #7a7a74;
+  --nx-ink-3: #8b8b85;
   --nx-line: rgba(237, 237, 231, 0.1);
   --nx-line-2: rgba(237, 237, 231, 0.2);
   --nx-grid: rgba(237, 237, 231, 0.035);
@@ -1780,4 +1780,13 @@ html body .readmore-btn:hover .text { color: var(--nx-accent) !important; }
     min-height: 0 !important;
     font-size: 0.85rem !important;
   }
+}
+
+.cat-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+  background: var(--nx-bg);
+  color: var(--nx-ink-2);
+  font-size: 1.05rem;
 }

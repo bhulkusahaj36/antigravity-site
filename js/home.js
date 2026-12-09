@@ -6,6 +6,7 @@ const ITEMS_PER_PAGE = 4;
 let currentPage = 1;
 let sortMode = 'latest';
 let ALL_ARTICLES = [];
+let TOPIC_FACETS = null; // { topicId: articleCount } from /api/articles?facets=topics
 
 // Prasang display labels (value → Gujarati name) - DEPRECATED (Moved to data.js)
 // Topic display labels - DEPRECATED (Moved to data.js)
@@ -134,6 +135,15 @@ function renderCategoryChips() {
             if (t !== 'other') topicCount[t] = (topicCount[t] || 0) + 1; 
         });
     });
+
+    // 4b. Prefer real counts across all articles from the server, and drop
+    //     topics with no articles (they led to empty category pages).
+    if (TOPIC_FACETS) {
+        Object.keys(topicCount).forEach(k => delete topicCount[k]);
+        Object.entries(TOPIC_FACETS).forEach(([t, n]) => { if (n > 0) topicCount[t] = n; });
+    } else {
+        Object.keys(topicCount).forEach(k => { if (!topicCount[k]) delete topicCount[k]; });
+    }
 
     // 5. Sort: items with articles first (descending), then alphabetical
     const topTopics = Object.entries(topicCount)
@@ -292,6 +302,11 @@ async function loadHomeArticles() {
     renderFeatured();
     showSkeletonLoader('articlesGrid', false);
 
+    const facetsPromise = fetch('/api/articles?facets=topics')
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => { if (d && d.topics) TOPIC_FACETS = d.topics; })
+        .catch(() => {});
+
     try {
         const response = await fetch('/api/articles?compact=true&limit=20');
         if (response.ok) {
@@ -331,8 +346,10 @@ async function loadHomeArticles() {
         ALL_ARTICLES = ALL_ARTICLES.filter(a => a.type !== 'paravani');
     }
 
+    await facetsPromise;
+
     if (ALL_ARTICLES && ALL_ARTICLES.length > 0) {
-        renderCategoryChips(); 
+        renderCategoryChips();
         renderArticles();
         renderFeatured();
 

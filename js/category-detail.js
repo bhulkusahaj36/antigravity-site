@@ -10,6 +10,7 @@ let ALL_CAT_ARTICLES = [];
 let cat_nextToken    = null;
 let cat_isLoading    = false;
 let cat_loadedIds    = new Set();
+let cat_total        = null;
 
 function getSortedCatArticles() {
     let list = ALL_CAT_ARTICLES.filter(a => {
@@ -79,6 +80,7 @@ async function cat_fetchPage() {
         ALL_CAT_ARTICLES = [...ALL_CAT_ARTICLES, ...publicItems.filter(a => !existingIds.has(String(a.id)))];
 
         cat_nextToken = token;
+        if (!Array.isArray(result) && typeof result.total === 'number') cat_total = result.total;
 
         // Render only the new slice for this category
         const filtered    = getSortedCatArticles();
@@ -87,7 +89,17 @@ async function cat_fetchPage() {
 
         // Update article count
         const headingEl = document.getElementById('catArticlesHeading');
-        if (headingEl) headingEl.textContent = `${filtered.length} Articles`;
+        // Show the full count from the server, not just how many are loaded so far
+        const count = cat_total != null ? Math.max(cat_total, filtered.length) : filtered.length;
+        if (headingEl) headingEl.textContent = `${count} Articles`;
+
+        const grid = document.getElementById('catArticlesGrid');
+        if (grid && count === 0 && !grid.querySelector('.cat-empty')) {
+            const empty = document.createElement('p');
+            empty.className = 'cat-empty';
+            empty.textContent = 'આ વિષયમાં હજી કોઈ લેખ નથી.';
+            grid.appendChild(empty);
+        }
 
     } catch (err) {
         console.error('category-detail fetch error:', err);

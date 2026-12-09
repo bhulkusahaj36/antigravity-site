@@ -96,6 +96,19 @@ module.exports = async (req, res) => {
             res.setHeader('Vary', 'Authorization, X-Admin-Token');
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
+            // ?facets=topics → how many articles carry each topic/category tag,
+            // so the home page only offers topics that actually have articles.
+            if (str(q.facets) === 'topics') {
+                const docs = await col.find(filter, { projection: { _id: 0, topic: 1, category: 1, type: 1 } }).toArray();
+                const counts = {};
+                for (const d of docs) {
+                    if (d.type === 'paravani') continue;
+                    const tags = new Set(`${d.topic || ''},${d.category || ''}`.split(',').map(s => s.trim()).filter(t => t && t !== 'other'));
+                    for (const t of tags) counts[t] = (counts[t] || 0) + 1;
+                }
+                return res.json({ topics: counts });
+            }
+
             let cursor = col.find(filter).sort(sortObj);
             if (limit > 0) cursor = cursor.skip(skip).limit(limit);
             let resources = await cursor.toArray();
@@ -103,7 +116,9 @@ module.exports = async (req, res) => {
 
             if (limit > 0) {
                 const nextToken = resources.length === limit ? String(skip + limit) : null;
-                return res.json({ items: resources, nextToken });
+                // Total matching articles, sent with the first page only (for "N Articles" headings)
+                const total = skip === 0 ? await col.countDocuments(filter) : undefined;
+                return res.json({ items: resources, nextToken, total });
             }
             return res.json(resources);
         }

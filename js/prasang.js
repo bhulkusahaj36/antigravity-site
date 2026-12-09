@@ -91,14 +91,8 @@ function setHeader() {
         img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
         wrap.appendChild(img);
     };
-    img.onerror = () => {
-        if (img.src.endsWith('.svg')) {
-            img.src = `images/prasang/${currentPrasang}.webp`;
-        } else if (img.src.endsWith('.webp')) {
-            img.src = `images/prasang/${currentPrasang}.jpg`;
-        }
-    };
-    img.src = `images/prasang/${currentPrasang}.svg`;
+    // Portraits are stored as .webp. If one is missing, the text fallback stays visible.
+    img.src = `images/prasang/${encodeURIComponent(currentPrasang)}.webp`;
     img.alt = label;
 }
 

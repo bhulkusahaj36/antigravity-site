@@ -127,7 +127,7 @@ test.describe('article page', () => {
   test('text size buttons change the text size', async ({ page, request }) => {
     const id = await firstArticleId(request);
     await open(page, `/article.html?id=${encodeURIComponent(id)}`);
-    const body = page.locator('#articleContent');
+    const body = page.locator('#articleContent .article-content');
     await expect(body).toBeVisible();
     const size = () => body.evaluate(el => parseFloat(getComputedStyle(el.querySelector('p') || el).fontSize));
     const start = await size();
@@ -195,5 +195,40 @@ test.describe('category page', () => {
     await open(page, '/category-detail.html?id=mahima');
     await expect(page.locator('#catArticlesHeading')).toContainText(/[1-9]\d*/);
     await expect(page.locator('#catArticlesGrid .article-card').first()).toBeVisible();
+  });
+
+  test('count is the full total, not just the first page', async ({ page, request }) => {
+    const res = await request.get('/api/articles?compact=true&limit=200&category=mahima');
+    const data = await res.json();
+    const total = (data.items || data).length;
+    await open(page, '/category-detail.html?id=mahima');
+    await expect(page.locator('#catArticlesHeading')).toHaveText(`${total} Articles`);
+  });
+
+  test('topics named in Gujarati open with their articles', async ({ page, request }) => {
+    const res = await request.get('/api/articles?facets=topics');
+    expect(res.ok()).toBeTruthy();
+    const { topics } = await res.json();
+    const gu = Object.keys(topics).find(t => /[^\x00-\x7F]/.test(t) && topics[t] > 0);
+    test.skip(!gu, 'no Gujarati-named topics in the data');
+    await open(page, `/category-detail.html?id=${encodeURIComponent(gu)}`);
+    await expect(page.locator('#catDetailTitle')).toHaveText(gu);
+    await expect(page.locator('#catArticlesGrid .article-card').first()).toBeVisible();
+  });
+});
+
+test.describe('home topic tiles', () => {
+  test('every topic tile leads to a page with articles', async ({ page, request }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'data check, once is enough');
+    await open(page, '/');
+    await expect(page.locator('#categoryChips a.avatar-card').first()).toBeVisible();
+    const ids = await page.locator('#categoryChips a.avatar-card').evaluateAll(as =>
+      as.map(a => new URL(a.href).searchParams.get('id')));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) {
+      const res = await request.get(`/api/articles?compact=true&limit=1&category=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      expect((data.items || data).length, `topic tile "${id}" has no articles`).toBeGreaterThan(0);
+    }
   });
 });
