@@ -1701,3 +1701,54 @@ html body.light-mode .article-location-badge {
   border: 0 !important;
   color: var(--nx-ink-3) !important;
 }
+
+/* ---------- Round 5 ---------- */
+/* The slide-in drawer only exists below 701px, so hide the ☰ button above that */
+@media (min-width: 701px) {
+  html body .navbar .nav-toggle { display: none !important; }
+}
+
+/* Light-mode versions of rules the old light theme overrode */
+html body.light-mode .navbar.scrolled,
+html body.light-mode .navbar {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  top: 0 !important;
+  left: 0 !important;
+  transform: none !important;
+  background: var(--nav-bg) !important;
+}
+html body.light-mode .nx-hero,
+html body.light-mode .hero {
+  background: none !important;
+}
+html body.light-mode .nx-hero-figure .hero-top-img {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+/* "Read" link in list cards */
+html body .readmore-btn,
+html body.light-mode .readmore-btn {
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body .readmore-btn .text,
+html body.light-mode .readmore-btn .text {
+  font-family: var(--nx-mono), var(--nx-body) !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.1em !important;
+  color: var(--nx-ink-2) !important;
+}
+html body .readmore-btn .text::after { content: " →"; }
+html body .article-card:hover .readmore-btn .text,
+html body .readmore-btn:hover .text { color: var(--nx-accent) !important; }
