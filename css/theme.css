@@ -1485,3 +1485,41 @@ html body :focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .nx-marquee-track { animation: none; }
 }
+
+/* ---------- Fixes after first preview ---------- */
+html body .nx-actions { justify-content: flex-start !important; }
+html body .section-title,
+html body .page-title,
+html body .article-title-h1,
+html body .card-title,
+html body .avatar-label,
+html body .logo-gu { filter: none !important; }
+
+html body .avatar-row,
+html body.light-mode .avatar-row {
+  margin: 0 !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 1px solid var(--nx-line) !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html body .avatar-card,
+html body.light-mode .avatar-card {
+  border: 1px solid var(--nx-line) !important;
+  border-left: 0 !important;
+}
+html body .avatar-img-wrap::before,
+html body .avatar-img-wrap::after,
+html body .avatar-fallback::before,
+html body .avatar-fallback::after {
+  display: none !important;
+}
+html body .avatar-card--text .avatar-fallback { padding: 0 !important; }
+html body .avatar-row-wrapper,
+html body .avatar-row-wrapper::before,
+html body .avatar-row-wrapper::after {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
