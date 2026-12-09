@@ -1,0 +1,13 @@
+{
+  "name": "bhulku-ui-tests",
+  "private": true,
+  "description": "Automated browser tests for bhulku.com",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.1"
+  }
+}

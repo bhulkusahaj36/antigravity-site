@@ -9,3 +9,5 @@ patch.py
 revert_html.py
 api/host.json
 README*.md
+tests
+.github
