@@ -1790,3 +1790,22 @@ html body .readmore-btn:hover .text { color: var(--nx-accent) !important; }
   color: var(--nx-ink-2);
   font-size: 1.05rem;
 }
+
+/* Close button now sits in its own <li> at the top of the drawer */
+html body .nav-links .nav-close-item {
+  display: none;
+  list-style: none;
+}
+@media (max-width: 700px) {
+  html body .nav-links .nav-close-item {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--nx-bg);
+  }
+  html body .nav-links .nav-close-item .nav-mobile-close {
+    position: static !important;
+    width: 100% !important;
+  }
+}

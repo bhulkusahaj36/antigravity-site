@@ -74,6 +74,9 @@ test.describe('navigation', () => {
       await expect(toggle).toBeVisible();
       await toggle.click();
       await expect(page.locator('#navLinks')).toHaveClass(/open/);
+      // Wait for the slide-in animation to finish (drawer's right edge at the screen edge)
+      await expect.poll(() => page.locator('#navLinks').evaluate(el =>
+        Math.round(el.getBoundingClientRect().right) - document.documentElement.clientWidth)).toBe(0);
       // The link must be the top-most element where it is drawn (not covered by the backdrop)
       const link = links.first();
       await expect(link).toBeVisible();

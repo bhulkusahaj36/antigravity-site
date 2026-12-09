@@ -23,7 +23,11 @@ function initNav() {
                 <line x1="18" y1="6" x2="6" y2="18"/>
                 <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>`;
-        navLinks.insertBefore(closeBtn, navLinks.firstChild);
+        // A <ul> may only contain <li> children (screen readers rely on it)
+        const closeItem = document.createElement('li');
+        closeItem.className = 'nav-close-item';
+        closeItem.appendChild(closeBtn);
+        navLinks.insertBefore(closeItem, navLinks.firstChild);
 
         // --- Inject backdrop ---
         const backdrop = document.createElement('div');

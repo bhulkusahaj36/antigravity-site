@@ -32,7 +32,10 @@ concurrency:
 jobs:
   test:
     # For deployments: only once the deploy has finished successfully
-    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    # (GitHub Pages deployments are ignored: the site is served by Vercel.)
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'github-pages')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
