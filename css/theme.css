@@ -1656,3 +1656,48 @@ html body .modern-back-btn {
   html body .navbar,
   html body.light-mode .navbar { z-index: 2001 !important; }
 }
+
+/* ---------- Round 4: leftovers from the old light theme ---------- */
+html body .nav-mobile-close,
+html body.light-mode .nav-mobile-close {
+  background: transparent !important;
+  color: var(--nx-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body .navbar .nav-links .nav-search-btn,
+html body.light-mode .navbar .nav-links .nav-search-btn {
+  background: var(--nx-ink) !important;
+  border-color: var(--nx-ink) !important;
+  color: var(--nx-bg) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body .navbar .nav-links .nav-search-btn svg { stroke: currentColor !important; }
+html body.light-mode .modern-back-btn,
+html body.light-mode .btn-outline {
+  background: transparent !important;
+  color: var(--nx-ink) !important;
+  border-color: var(--nx-line-2) !important;
+}
+html body.light-mode .nx-btn,
+html body.light-mode .search-box button,
+html body.light-mode .ps-search-bar button,
+html body.light-mode button[type="submit"] {
+  background: var(--nx-ink) !important;
+  border-color: var(--nx-ink) !important;
+  color: var(--nx-bg) !important;
+}
+html body .ps-search-bar button,
+html body .ps-search-btn {
+  background: var(--nx-ink) !important;
+  border: 1px solid var(--nx-ink) !important;
+  color: var(--nx-bg) !important;
+  border-radius: 0 2px 2px 0 !important;
+  box-shadow: none !important;
+}
+html body .article-location-badge,
+html body.light-mode .article-location-badge {
+  background: none !important;
+  border: 0 !important;
+  color: var(--nx-ink-3) !important;
+}
