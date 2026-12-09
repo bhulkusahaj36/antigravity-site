@@ -1809,3 +1809,15 @@ html body .nav-links .nav-close-item {
     width: 100% !important;
   }
 }
+
+/* Drawer links: beat the old gold mobile rule (body .navbar .nav-links li .nav-link) */
+@media (max-width: 700px) {
+  html body .navbar .nav-links li .nav-link,
+  html body.light-mode .navbar .nav-links li .nav-link {
+    color: var(--nx-ink) !important;
+    letter-spacing: 0 !important;
+  }
+  html body .navbar .nav-links li .nav-link.active {
+    color: var(--nx-accent) !important;
+  }
+}
