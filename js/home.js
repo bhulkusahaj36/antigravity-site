@@ -162,104 +162,55 @@ function renderCategoryChips() {
 function renderArticles() {
     const grid = document.getElementById('articlesGrid');
     if (!grid) return;
-    // Keep top 5 latest
     const sorted = getSorted(ALL_ARTICLES).slice(0, 10);
 
     grid.innerHTML = '';
-    // Remove old class if any
-    grid.className = 'carousel-3d-inner';
-
-    const count = sorted.length;
-    // Set the quantity CSS variable on the inner element so card transforms work correctly
-    grid.style.setProperty('--quantity', count);
+    grid.className = 'nx-latest-row';
+    grid.removeAttribute('style');
 
     sorted.forEach((a, i) => {
-        if (!a || !a.title) return; // Skip invalid entries
-        
-        const item = document.createElement('div');
-        item.className = 'carousel-3d-card';
-        item.style.setProperty('--index', i);
+        if (!a || !a.title) return;
 
-        // Card label — only show "Prasang Of" person name; neutral default if not set
         const prasangSlug = (a.prasang || '').trim();
         const displayLabel = (typeof PRASANG_LABELS !== 'undefined' && prasangSlug && PRASANG_LABELS[prasangSlug])
             ? PRASANG_LABELS[prasangSlug]
             : 'ભક્તિ';
 
-        // Excerpt text
-        const plainText = a.excerpt ? a.excerpt : (a.content ? a.content.replace(/<[^>]*>?/gm, '') : '');
-        const excerptText = plainText.substring(0, 300).trim() + (plainText.length > 300 ? '...' : '');
+        const plainText = (a.excerpt || (a.content ? a.content.replace(/<[^>]*>?/gm, '') : '')).trim();
+        const excerptText = plainText.substring(0, 220).trim() + (plainText.length > 220 ? '…' : '');
 
-        // Clean title: Topic of the article
-        const isPlaceholderTitle = /^[\s._-]+$/.test(a.title || '');
-        let cleanTitle = isPlaceholderTitle ? '' : (a.title || '');
-        
-        // SMART FALLBACK: If the title is empty (or a placeholder), 
-        // use a snippet of the content as the title so the card isn't empty.
+        let cleanTitle = /^[\s._-]+$/.test(a.title || '') ? '' : (a.title || '');
         if (!cleanTitle || cleanTitle.trim() === displayLabel.trim()) {
-            // Take first ~45 chars of plain content as a topic fallback
-            const snippet = plainText.substring(0, 45).trim();
-            cleanTitle = snippet + (plainText.length > 45 ? '...' : '');
+            cleanTitle = plainText.substring(0, 45).trim() + (plainText.length > 45 ? '…' : '');
         }
 
-        item.innerHTML = `
-            <div class="carousel-3d-content">
-                <p class="carousel-3d-label" title="Prasang">${displayLabel}</p>
-                <h3 class="carousel-3d-title">${cleanTitle}</h3>
-                <div class="carousel-3d-divider"></div>
-                <div class="carousel-3d-excerpt-container"><p class="carousel-3d-excerpt-inner">${excerptText}</p></div>
-            </div>
-        `;
+        const card = document.createElement('a');
+        card.className = 'nx-card';
+        card.href = `article.html?id=${encodeURIComponent(a.id)}`;
 
-        item.addEventListener('click', () => {
-            window.location.href = `article.html?id=${a.id}`;
-        });
+        const top = document.createElement('div');
+        top.className = 'nx-card-top';
+        const num = document.createElement('span');
+        num.textContent = String(i + 1).padStart(2, '0');
+        const label = document.createElement('span');
+        label.textContent = displayLabel;
+        top.append(num, label);
 
-        grid.appendChild(item);
+        const h3 = document.createElement('h3');
+        h3.className = 'nx-card-title';
+        h3.textContent = cleanTitle;
+
+        const p = document.createElement('p');
+        p.className = 'nx-card-excerpt';
+        p.textContent = excerptText;
+
+        const more = document.createElement('span');
+        more.className = 'nx-card-more';
+        more.textContent = 'વાંચો →';
+
+        card.append(top, h3, p, more);
+        grid.appendChild(card);
     });
-
-    // -- MOBILE STRIP RENDERING --
-    const mobileStrip = document.getElementById('mobileArticleStrip');
-    if (mobileStrip) {
-        mobileStrip.innerHTML = '';
-        sorted.forEach((a) => {
-            if (!a || !a.title) return;
-            
-            const item = document.createElement('div');
-            item.className = 'mobile-strip-card';
-            
-            const prasangSlug = (a.prasang || '').trim();
-            const displayLabel = (typeof PRASANG_LABELS !== 'undefined' && prasangSlug && PRASANG_LABELS[prasangSlug]) ? PRASANG_LABELS[prasangSlug] : 'ભક્તિ';
-            
-            const plainText = a.excerpt ? a.excerpt : (a.content ? a.content.replace(/<[^>]*>?/gm, '') : '');
-            const excerptText = plainText.substring(0, 300).trim() + (plainText.length > 300 ? '...' : '');
-            
-            const isPlaceholderTitle = /^[\s._-]+$/.test(a.title || '');
-            let cleanTitle = isPlaceholderTitle ? '' : (a.title || '');
-            if (!cleanTitle || cleanTitle.trim() === displayLabel.trim()) {
-                const snippet = plainText.substring(0, 45).trim();
-                cleanTitle = snippet + (plainText.length > 45 ? '...' : '');
-            }
-
-            item.innerHTML = `
-                <div class="m-card-accent"></div>
-                <div class="m-card-content">
-                    <span class="m-card-label">${displayLabel}</span>
-                    <h3 class="m-card-title">${cleanTitle}</h3>
-                    <p class="m-card-excerpt">${excerptText}</p>
-                </div>
-            `;
-            
-            item.addEventListener('click', () => {
-                window.location.href = `article.html?id=${a.id}`;
-            });
-            mobileStrip.appendChild(item);
-        });
-    }
-
-    // Clear old pagination
-    const paginationEl = document.getElementById('pagination');
-    if (paginationEl) paginationEl.innerHTML = '';
 }
 
 async function initRotatingQuote() {
@@ -328,15 +279,9 @@ function showSkeletonLoader(containerId, isAvatar = false) {
             `;
         }
     } else {
-        container.className = 'cards-grid';
+        container.className = 'nx-latest-row';
         for (let i = 0; i < 4; i++) {
-            container.innerHTML += `
-               <div class="skeleton-card" style="animation: pulse 1.5s infinite;">
-                 <div class="skeleton-line skeleton-title" style="background: var(--card-border);"></div>
-                 <div class="skeleton-line skeleton-body1" style="background: var(--card-border); margin-top: 1rem;"></div>
-                 <div class="skeleton-line skeleton-body2" style="background: var(--card-border);"></div>
-               </div>
-             `;
+            container.innerHTML += '<div class="nx-card nx-card--skeleton" aria-hidden="true"></div>';
         }
     }
 }
@@ -436,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const prevBtn = section.querySelector('.prev-btn');
             const nextBtn = section.querySelector('.next-btn');
             // Specifically target the scrollable rows within this section
-            const row = section.querySelector('.avatar-row') || 
+            const row = section.querySelector('.nx-latest-row') || section.querySelector('.avatar-row') || 
                         section.querySelector('.cards-grid') || 
                         section.querySelector('.category-chips') ||
                         section.querySelector('.avatar-row-wrapper .featured-grid');

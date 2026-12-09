@@ -18,21 +18,21 @@
     <meta property="og:description" content="ગુજરાતી ભક્તિ સાહિત્ય અને ધાર્મિક લેખ" />
     <meta property="og:type" content="website" />
     <link rel="stylesheet" href="css/style.css?v=38.1" />
+    <link rel="stylesheet" href="css/theme.css?v=1.0" />
 
     <!-- PRELOAD CRITICAL ASSETS FOR FASTER PAINT -->
-    <link rel="preload" href="images/kathamrut.webp" as="image" fetchpriority="high" />
-    <link rel="preload" href="images/right-main.webp" as="image" />
+    <link rel="preload" href="images/right-main.webp" as="image" fetchpriority="high" />
 
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Non-blocking font load: avoids render-blocking stylesheet -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@300;400;600;700&family=Noto+Serif+Gujarati:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@500;600;700;800&family=Archivo:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap"
         rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript>
         <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@300;400;600;700&family=Noto+Serif+Gujarati:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@500;600;700;800&family=Archivo:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap"
             rel="stylesheet" />
     </noscript>
 
@@ -131,36 +131,52 @@
         </div>
     </nav>
 
-    <!-- HERO - Split Layout -->
-    <section class="hero" id="hero">
-        <div class="hero-split-container">
-            <!-- Top Half: Branding & Spiritual Quote -->
-            <div class="hero-branding-area">
-                <div class="hero-title">
-                    <picture>
-                        <!-- Mobile-specific optimized crop if available, fallback to main -->
-                        <source srcset="images/right-main.webp" media="(max-width: 768px)">
-                        <img src="images/right-main.webp" alt="" class="hero-top-img" />
-                    </picture>
-                    <img src="images/kathamrut.webp" alt="હરિપ્રબોધમ કથામૃત" class="hero-calligraphy" />
-                    <span class="sr-only">હરિપ્રબોધમ કથામૃત</span>
+    <!-- HERO -->
+    <section class="hero nx-hero" id="hero">
+        <div class="container nx-hero-inner">
+            <div class="nx-hero-copy">
+                <p class="nx-eyebrow">ગુજરાતી ભક્તિ સાહિત્ય</p>
+                <h1 class="hero-title nx-hero-title">
+                    <span>હરિપ્રબોધમ</span>
+                    <span class="nx-accent">કથામૃત</span>
+                </h1>
+                <figure class="hero-quote nx-hero-quote">
+                    <blockquote id="quoteText">હૈયામાં ટોપ સુરુચિ રાખનારને કથાવર્તા સમજાવવામાં જરાય તકલીફ ન પડે.</blockquote>
+                    <figcaption class="quote-author">ગુરુહરી હરિપ્રસાદ સ્વામીજી મહારાજ</figcaption>
+                </figure>
+                <div class="hero-actions nx-actions">
+                    <a href="prasangs.html" class="nx-btn">પ્રસંગો વાંચો <span aria-hidden="true">→</span></a>
+                    <a href="paravani.html" class="nx-textlink">પરાવાણી <span aria-hidden="true">↓</span></a>
                 </div>
             </div>
-
-            <!-- Bottom Half: Dynamic Content (Latest Carousel) -->
-            <div class="hero-latest-area">
-                <div class="carousel-3d-wrapper">
-                    <div class="carousel-3d-inner" id="articlesGrid"></div>
-                </div>
-                <!-- MOBILE HORIZONTAL SCROLL STRIP (Hidden on Desktop) -->
-                <div class="mobile-article-strip" id="mobileArticleStrip"></div>
+            <figure class="nx-hero-figure">
+                <img src="images/right-main.webp" alt="" class="hero-top-img" fetchpriority="high" />
+                <img src="images/kathamrut.webp" alt="" class="hero-calligraphy" />
+                <figcaption class="nx-figure-tag"><span>પ્રસંગો</span><span>પરાવાણી</span></figcaption>
+            </figure>
+        </div>
+        <div class="nx-marquee" aria-hidden="true">
+            <div class="nx-marquee-track">
+                <span>પ્રસંગો</span><span>પરાવાણી</span><span>ભક્તિ</span><span>કથા</span><span>જ્ઞાન</span><span>ચરિત્ર</span><span>મહિમા</span><span>આત્મીયતા</span><span>સેવા</span><span>નિષ્ઠા</span>
+                <span>પ્રસંગો</span><span>પરાવાણી</span><span>ભક્તિ</span><span>કથા</span><span>જ્ઞાન</span><span>ચરિત્ર</span><span>મહિમા</span><span>આત્મીયતા</span><span>સેવા</span><span>નિષ્ઠા</span>
             </div>
         </div>
-        <div class="hero-quote">
-            <span class="quote-mark">&ldquo;</span>
-            <span id="quoteText">હૈયામાં ટોપ સુરુચિ રાખનારને કથાવર્તા સમજાવવામાં જરાય તકલીફ ન પડે.</span>
-            <span class="quote-mark">&rdquo;</span>
-            <span class="quote-author">- ગુરુહરી હરિપ્રસાદ સ્વામીજી મહારાજ</span>
+    </section>
+
+    <!-- LATEST -->
+    <section class="section nx-latest" id="latest">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <p class="nx-eyebrow">01 · નવું</p>
+                    <h2 class="section-title">તાજેતરના પ્રસંગો</h2>
+                </div>
+                <div class="scroll-controls">
+                    <button class="scroll-btn prev-btn" aria-label="Previous">‹</button>
+                    <button class="scroll-btn next-btn" aria-label="Next">›</button>
+                </div>
+            </div>
+            <div class="nx-latest-row" id="articlesGrid"></div>
         </div>
     </section>
 
@@ -168,7 +184,7 @@
     <section class="section featured-section" id="featured">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title">Featured</h2>
+                <div><p class="nx-eyebrow">02 · પ્રસંગ</p><h2 class="section-title">કોના પ્રસંગો?</h2></div>
                 <div class="scroll-controls">
                     <button class="scroll-btn prev-btn" aria-label="Previous">‹</button>
                     <button class="scroll-btn next-btn" aria-label="Next">›</button>
@@ -184,7 +200,7 @@
     <section class="section categories-highlight" id="catHighlight">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title">Categories</h2>
+                <div><p class="nx-eyebrow">03 · વિષય</p><h2 class="section-title">વિષય પ્રમાણે</h2></div>
                 <div class="scroll-controls">
                     <button class="scroll-btn prev-btn" aria-label="Previous">‹</button>
                     <button class="scroll-btn next-btn" aria-label="Next">›</button>
@@ -228,8 +244,7 @@
     <script src="js/bus.js?v=21.0" defer></script>
     <script src="js/api.js?v=21.0" defer></script>
     <script src="js/utils.js?v=22.0" defer></script>
-    <script src="js/home.js?v=21.0" defer></script>
-    <script src="js/particles.js?v=21.0" defer></script>
+    <script src="js/home.js?v=22.0" defer></script>
 </body>
 
 </html>
